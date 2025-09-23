@@ -1,0 +1,309 @@
+openapi: 3.0.0
+info:
+  title: Crime & Configuration API
+  version: 2.0.0
+  description: Analytics and event tracking platform with Warden authentication integration
+  contact:
+    name: Crime API Support
+    url: https://docs.crime.orchard9.ai
+  license:
+    name: MIT
+servers:
+  - url: https://www.thepeach.ai/api/crime-and-configuration
+    description: Production server
+  - url: https://staging-api.crime.orchard9.ai
+    description: Staging server
+  - url: http://localhost:24570
+    description: Local development server
+paths:
+  /auth/warden/login:
+    get:
+      summary: Initiate Warden OAuth login flow
+      description: Generates Warden login URL and redirects user to authentication
+      tags:
+        - Authentication
+      operationId: getAuthWardenLogin
+      deprecated: false
+      security: []
+      parameters:
+        - name: redirect_uri
+          in: query
+          schema:
+            type: string
+            format: uri
+          description: Redirect URI after successful authentication
+      responses:
+        '200':
+          description: Login URL returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  redirectUrl:
+                    type: string
+                    format: uri
+                    description: URL to redirect user to for authentication
+                  wardenLoginUrl:
+                    type: string
+                    format: uri
+                    description: Warden login URL (same as redirectUrl)
+                required:
+                  - redirectUrl
+                  - wardenLoginUrl
+              example:
+                redirectUrl: https://api.warden.orchard9.ai/login?client_id=crime-api&redirect_uri=...
+                wardenLoginUrl: https://api.warden.orchard9.ai/login?client_id=crime-api&redirect_uri=...
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/warden/callback:
+    get:
+      summary: Handle Warden OAuth callback
+      description: Processes OAuth callback from Warden and exchanges code for tokens
+      tags:
+        - Authentication
+      operationId: getAuthWardenCallback
+      deprecated: false
+      security: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Authorization code from Warden
+        - name: state
+          in: query
+          schema:
+            type: string
+          description: State parameter for CSRF protection
+        - name: error
+          in: query
+          schema:
+            type: string
+          description: Error code if authentication failed
+      responses:
+        '302':
+          description: Redirect to client with tokens
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: Redirect URL with access tokens as query parameters
+        '400':
+          description: Bad request - missing code or authentication error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /companies/{companyId}/events:
+    post:
+      summary: Create company event
+      description: Create a new trackable event definition for the company
+      tags:
+        - Companies
+        - Events
+      operationId: postCompanyEvents
+      deprecated: false
+      security:
+        - jwt: []
+      parameters:
+        - $ref: '#/components/parameters/CompanyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                  description: Unique event code identifier
+                  example: signup_completed
+                type:
+                  type: string
+                  enum:
+                    - action
+                    - pageview
+                    - conversion
+                    - custom
+                  description: Type of event
+                  example: conversion
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Human-readable description of the event
+                  example: User completes the signup process
+              required:
+                - code
+                - type
+                - description
+      responses:
+        '201':
+          description: Event created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyEvent'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized - authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - not authorized to access this company
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events:
+    post:
+      summary: Track an event
+      description: Records a user interaction event for analytics tracking
+      tags:
+        - Events
+      operationId: postEvents
+      deprecated: false
+      security:
+        - project-key: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                endUserId:
+                  type: string
+                  maxLength: 255
+                  description: Unique identifier for the end user
+                code:
+                  type: string
+                  maxLength: 255
+                  description: Event code/name identifier
+                context:
+                  type: object
+                  description: Additional event context and properties
+                  default: {}
+              required:
+                - endUserId
+                - code
+      responses:
+        '200':
+          description: Event tracked successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  eventId:
+                    type: string
+                    format: uuid
+                  timestamp:
+                    type: string
+                    format: date-time
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Error message
+        details:
+          type: object
+          description: Additional error details
+      required:
+        - code
+        - message
+    CompanyEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        type:
+          type: string
+          enum: [action, pageview, conversion, custom]
+        description:
+          type: string
+        companyId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - code
+        - type
+        - description
+        - companyId
+        - createdAt
+        - updatedAt
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  parameters:
+    CompanyId:
+      name: companyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Company identifier
+  securitySchemes:
+    jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Warden JWT authentication using Bearer tokens
+    project-key:
+      type: apiKey
+      in: header
+      name: X-Project-Key
+      description: Project key for event tracking and client-side operations
+    company-key:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Server-side API key for backend integrations
+tags:
+  - name: Authentication
+    description: Warden-based authentication endpoints
+  - name: Companies
+    description: Company management and settings
+  - name: Events
+    description: Event tracking and analytics
