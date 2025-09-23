@@ -1,0 +1,12 @@
+{
+  "buildCommand": "cd packages/crime-sdk/docs-site && npm run build",
+  "outputDirectory": "packages/crime-sdk/docs-site/dist",
+  "installCommand": "npm install",
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

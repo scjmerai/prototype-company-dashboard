@@ -3,13 +3,24 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "dev": "npm run dev --workspace=apps/dashboard",
+    "build": "npm run build --workspace=apps/dashboard",
+    "lint": "npm run lint --workspace=apps/dashboard",
+    "preview": "npm run preview --workspace=apps/dashboard",
+    "dashboard:dev": "npm run dev --workspace=apps/dashboard",
+    "dashboard:build": "npm run build --workspace=apps/dashboard",
+    "docs:dev": "npm run dev --workspace=apps/docs",
+    "docs:build": "npm run build --workspace=apps/docs",
+    "sdk:build": "npm run build --workspace=packages/crime-sdk",
+    "sdk:test": "npm run test --workspace=packages/crime-sdk"
   },
   "dependencies": {
+    "@scjmerai/crime-sdk": "workspace:packages/crime-sdk",
     "@tanstack/react-query": "^5.85.5",
     "axios": "^1.11.0",
     "date-fns": "^4.1.0",
