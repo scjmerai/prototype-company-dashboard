@@ -140,11 +140,39 @@ class CrimeApiClient {
   }
 }
 
+// Validate required environment variables
+const validateConfig = () => {
+  const requiredVars = {
+    VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
+    VITE_COMPANY_ID: import.meta.env.VITE_COMPANY_ID,
+    VITE_API_KEY: import.meta.env.VITE_API_KEY,
+  };
+
+  const missing = Object.entries(requiredVars)
+    .filter(([, value]) => !value)
+    .map(([key]) => key);
+
+  if (missing.length > 0) {
+    console.error('Missing required environment variables:', missing);
+    console.error('Please create apps/dashboard/.env.local with the required variables.');
+    console.error('See .env.example for template.');
+  }
+
+  return {
+    baseUrl: requiredVars.VITE_API_BASE_URL || '',
+    companyId: requiredVars.VITE_COMPANY_ID || '',
+    apiKey: requiredVars.VITE_API_KEY || '',
+    hasCredentials: missing.length === 0,
+  };
+};
+
+const config = validateConfig();
+
 export const crimeApi = new CrimeApiClient({
-  enableMockData: false,
-  baseUrl: import.meta.env.VITE_API_BASE_URL || 'https://www.thepeach.ai/api/crime-and-configuration',
-  companyId: import.meta.env.VITE_COMPANY_ID || '3efa495c-663c-4011-85e4-7cbe42b17353',
-  apiKey: import.meta.env.VITE_API_KEY || 'hmSRB5MGKmnBBCejnyudn4sr48YTuq6rbnhajR54',
+  enableMockData: !config.hasCredentials,
+  baseUrl: config.baseUrl,
+  companyId: config.companyId,
+  apiKey: config.apiKey,
 });
 
 export default CrimeApiClient;
