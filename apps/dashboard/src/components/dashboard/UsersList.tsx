@@ -9,7 +9,7 @@ export const UsersList: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState('-last_seen');
-  const [filterBy, setFilterBy] = useState('active');
+  const [filterBy, setFilterBy] = useState('');
   const [eventOffset, setEventOffset] = useState(0);
   const eventLimit = 30;
 
@@ -368,6 +368,7 @@ export const UsersList: React.FC = () => {
                   <div
                     key={user.id}
                     onClick={() => {
+                      console.log('User clicked:', user.id);
                       setSelectedUser(user.id);
                       setEventOffset(0); // Reset pagination when selecting new user
                     }}

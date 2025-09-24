@@ -58,10 +58,14 @@ npm run sdk:build          # Build SDK
 The main company dashboard application built with React, TypeScript, and Vite.
 
 **Features:**
-- Crime data visualization
-- User management
-- Event tracking
-- Real-time metrics
+- Live crime data visualization from Crime & Configuration API
+- Interactive user management with detailed user profiles
+- Expandable event tracking with full event details
+- Real-time metrics and analytics
+- Responsive design with dark theme
+- Click-to-expand functionality for detailed views
+
+**Development Server:** http://localhost:5174
 
 ### Documentation (`apps/docs/`)
 Documentation site for the Crime SDK built with Vite and React.
@@ -98,10 +102,21 @@ npm publish --workspace=packages/crime-sdk
 
 1. **Install dependencies:** `npm install`
 2. **Build SDK:** `npm run sdk:build`
-3. **Start development:** `npm run dev` (dashboard) or `npm run docs:dev` (docs)
-4. **Make changes:** All packages are linked via npm workspaces
-5. **Test:** `npm run sdk:test`
-6. **Build:** `npm run build`
+3. **Start development:** `npm run dev` (dashboard on port 5174) or `npm run docs:dev` (docs on port 2000)
+4. **Configure environment:** Set up `.env.local` in `apps/dashboard/` with API credentials
+5. **Make changes:** All packages are linked via npm workspaces
+6. **Test:** `npm run sdk:test`
+7. **Build:** `npm run build`
+
+## Configuration
+
+### Dashboard Environment Variables
+Create `apps/dashboard/.env.local`:
+```env
+VITE_COMPANY_ID=your-company-id
+VITE_API_KEY=your-api-key
+VITE_API_BASE_URL=https://www.thepeach.ai/api/crime-and-configuration
+```
 
 ## Architecture
 
@@ -111,6 +126,22 @@ This monorepo uses npm workspaces for dependency management and follows industry
 - **Shared dependencies:** Common dependencies are hoisted to the root
 - **Type safety:** Full TypeScript support across all packages
 - **Modern tooling:** Vite, ESLint, and modern React patterns
+
+## Recent Updates
+
+### Dashboard Interactivity Fixes
+- ✅ Fixed Events page click interactions with expandable event details
+- ✅ Added click-to-expand functionality showing full event information
+- ✅ Enhanced user selection with proper details panel display
+- ✅ Added console logging for debugging click events
+- ✅ Improved navigation between Analytics, Users, and Events pages
+- ✅ Connected to live Crime & Configuration API data
+
+### API Integration
+- ✅ Connected dashboard to live Crime & Configuration API
+- ✅ Fixed data structure mismatches between API responses and components
+- ✅ Updated filter handling (removed default 'active' filter to show all users)
+- ✅ Implemented proper error handling and loading states
 
 ## Contributing
 

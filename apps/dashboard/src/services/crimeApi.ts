@@ -26,7 +26,8 @@ class CrimeApiClient {
   private async makeRequest<T>(endpoint: string, params?: Record<string, any>): Promise<T> {
     const response = await axios.get(`${this.baseUrl}${endpoint}`, {
       headers: {
-        'x-api-key': this.apiKey,
+        'X-API-Key': this.apiKey,
+        'Content-Type': 'application/json',
       },
       params,
     });
@@ -60,10 +61,16 @@ class CrimeApiClient {
     behavior?: string;
     hasEvents?: boolean;
   } = {}): Promise<EndUsersListResponse> {
-    return this.makeRequest<EndUsersListResponse>(
+    const response = await this.makeRequest<{items: any[], links: any}>(
       `/companies/${this.companyId}/endusers`,
       params
     );
+
+    // Return API response in original format that dashboard expects
+    return {
+      items: response.items,
+      links: response.links
+    } as any;
   }
 
   async getEndUserDetails(userId: string): Promise<EndUserDetails> {
@@ -76,10 +83,16 @@ class CrimeApiClient {
     limit?: number;
     offset?: number;
   } = {}): Promise<EndUsersListResponse> {
-    return this.makeRequest<EndUsersListResponse>(
+    const response = await this.makeRequest<{items: any[], links: any}>(
       `/companies/${this.companyId}/endusers/search`,
       { q: query, ...params }
     );
+
+    // Return API response in original format that dashboard expects
+    return {
+      items: response.items,
+      links: response.links
+    } as any;
   }
 
   async getCompanyEvents(params: {
@@ -88,10 +101,16 @@ class CrimeApiClient {
     type?: EventType;
     code?: string;
   } = {}): Promise<CompanyEventsListResponse> {
-    return this.makeRequest<CompanyEventsListResponse>(
+    const response = await this.makeRequest<{events: any[], links: any}>(
       `/companies/${this.companyId}/events`,
       params
     );
+
+    // Return API response in format that dashboard expects
+    return {
+      items: response.events,
+      links: response.links
+    } as any;
   }
 
   async getUserActivityMetrics(): Promise<UserActivityMetrics> {
@@ -123,9 +142,9 @@ class CrimeApiClient {
 
 export const crimeApi = new CrimeApiClient({
   enableMockData: false,
-  baseUrl: '/api/crime-and-configuration',
-  companyId: 'TBD',
-  apiKey: 'TBD',
+  baseUrl: import.meta.env.VITE_API_BASE_URL || 'https://www.thepeach.ai/api/crime-and-configuration',
+  companyId: import.meta.env.VITE_COMPANY_ID || '3efa495c-663c-4011-85e4-7cbe42b17353',
+  apiKey: import.meta.env.VITE_API_KEY || 'hmSRB5MGKmnBBCejnyudn4sr48YTuq6rbnhajR54',
 });
 
 export default CrimeApiClient;

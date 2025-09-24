@@ -22,6 +22,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           <div className="flex space-x-8 -mb-px">
             <Link
               to="/"
+              onClick={() => console.log('Analytics link clicked')}
               className={`py-2 px-1 border-b-2 font-medium text-sm ${
                 location.pathname === '/'
                   ? 'border-brand-500 text-brand-400'
@@ -32,6 +33,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             </Link>
             <Link
               to="/users"
+              onClick={() => console.log('Users link clicked')}
               className={`py-2 px-1 border-b-2 font-medium text-sm ${
                 location.pathname === '/users'
                   ? 'border-brand-500 text-brand-400'
@@ -42,6 +44,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             </Link>
             <Link
               to="/events"
+              onClick={() => console.log('Events link clicked')}
               className={`py-2 px-1 border-b-2 font-medium text-sm ${
                 location.pathname === '/events'
                   ? 'border-brand-500 text-brand-400'

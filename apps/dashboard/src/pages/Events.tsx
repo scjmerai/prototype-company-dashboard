@@ -9,6 +9,7 @@ export const Events: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<EventType | ''>('');
   const [sortBy, setSortBy] = useState('-createdAt');
+  const [expandedEvent, setExpandedEvent] = useState<string | null>(null);
 
   const safeFormatDate = (dateString: string, formatString: string): string => {
     if (!dateString) return 'N/A';
@@ -112,7 +113,10 @@ export const Events: React.FC = () => {
                 type="text"
                 placeholder="Search by event code..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  console.log('Search input changed:', e.target.value);
+                  setSearchQuery(e.target.value);
+                }}
                 className="bg-slate-700 text-white border border-slate-600 rounded-lg px-4 py-2 w-64 text-sm"
               />
             </div>
@@ -120,7 +124,10 @@ export const Events: React.FC = () => {
             {/* Type Filter */}
             <select
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as EventType | '')}
+              onChange={(e) => {
+                console.log('Filter changed:', e.target.value);
+                setTypeFilter(e.target.value as EventType | '');
+              }}
               className="bg-slate-700 text-white border border-slate-600 rounded-lg px-3 py-2 text-sm"
             >
               <option value="">All Types</option>
@@ -138,7 +145,7 @@ export const Events: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-slate-400 text-sm">Total Events</p>
-                <p className="text-2xl font-bold text-white">{events?.events.length || 0}</p>
+                <p className="text-2xl font-bold text-white">{events?.items?.length || 0}</p>
               </div>
               <div className="text-slate-400">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -149,7 +156,7 @@ export const Events: React.FC = () => {
           </div>
 
           {Object.values(EventType).map((type) => {
-            const count = events?.events.filter(event => event.type === type).length || 0;
+            const count = events?.items?.filter(event => event.type === type).length || 0;
             return (
               <div key={type} className="bg-slate-800 rounded-lg p-4 border border-slate-700">
                 <div className="flex items-center justify-between">
@@ -168,18 +175,25 @@ export const Events: React.FC = () => {
         <div className="bg-slate-800 rounded-lg border border-slate-700">
           <div className="p-4 border-b border-slate-700">
             <h3 className="text-lg font-medium text-white">
-              Events ({events?.events.length || 0})
+              Events ({events?.items?.length || 0})
             </h3>
           </div>
 
-          {!events || events.events.length === 0 ? (
+          {!events || !events.items || events.items.length === 0 ? (
             <div className="p-6 text-center text-slate-400">
               {searchQuery || typeFilter ? 'No events found matching your filters' : 'No events registered yet'}
             </div>
           ) : (
             <div className="divide-y divide-slate-700">
-              {events.events.map((event) => (
-                <div key={event.id} className="p-4 hover:bg-slate-700 transition-colors">
+              {events.items.map((event) => (
+                <div
+                  key={event.id}
+                  onClick={() => {
+                    console.log('Event clicked:', event.code, event.id);
+                    setExpandedEvent(expandedEvent === event.id ? null : event.id);
+                  }}
+                  className="p-4 cursor-pointer hover:bg-slate-700 transition-colors"
+                >
                   <div className="flex items-center justify-between">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3">
@@ -202,7 +216,44 @@ export const Events: React.FC = () => {
                         </div>
                       </div>
                     </div>
+                    {/* Expand/Collapse indicator */}
+                    <div className="ml-4">
+                      <svg
+                        className={`w-5 h-5 text-slate-400 transition-transform ${expandedEvent === event.id ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
                   </div>
+
+                  {/* Expandable Details */}
+                  {expandedEvent === event.id && (
+                    <div className="mt-4 pt-4 border-t border-slate-600">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <h5 className="text-white font-medium mb-2">Event Details</h5>
+                          <div className="space-y-1 text-slate-300">
+                            <div><span className="text-slate-400">Full ID:</span> {event.id}</div>
+                            <div><span className="text-slate-400">Type:</span> {event.type}</div>
+                            <div><span className="text-slate-400">Code:</span> {event.code}</div>
+                            {event.description && (
+                              <div><span className="text-slate-400">Description:</span> {event.description}</div>
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <h5 className="text-white font-medium mb-2">Timestamps</h5>
+                          <div className="space-y-1 text-slate-300">
+                            <div><span className="text-slate-400">Created:</span> {safeFormatDate(event.createdAt, 'PPpp')}</div>
+                            <div><span className="text-slate-400">Updated:</span> {safeFormatDate(event.updatedAt, 'PPpp')}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
